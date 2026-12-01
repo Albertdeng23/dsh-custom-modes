@@ -41,7 +41,7 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 		fDescription: "描述",
 		fDescriptionHint: "模式选择器中名称下方的说明文字",
 		fBase: "基础模式",
-		fBaseHint: "继承该模式的原有系统提示词和工具；自定义提示词在其基础上追加，不替换原有内容。",
+		fBaseHint: "继承该模式的原有系统提示词和工具；自定义提示词在其基础上追加。原有段落默认全部保留，可在下方逐段去掉。",
 		fPrompt: "自定义提示词",
 		fPromptHint: "原样发送给模型，作为系统提示词中的独立段落。",
 		fPromptPlaceholder: "例如：始终使用简体中文回答；修改代码前先说明方案……",
@@ -58,6 +58,37 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 		scopeHint: "模式在选择器中始终可见；在未勾选的工作区中选用时，自定义提示词不会注入，行为与基础模式的提示词一致。工具集设置不受作用范围影响。",
 		scopeNone: "请至少勾选一个工作区",
 		scopeMissing: "（已不在工作区列表中）",
+		fSections: "原有系统提示词",
+		fSectionsHint: "基础模式的系统提示词由下列段落组成。取消勾选即从该模式中去掉；去掉的段落不会发送给模型。",
+		sectionsLoading: "正在读取基础模式的提示词段落…",
+		sectionsError: "无法读取基础模式的提示词段落：",
+		sectionsRemoveAll: "全部去掉",
+		sectionsKeepAll: "全部保留",
+		sectionsSummary: "保留 {kept} / {total} 段，约 {chars} 字符",
+		sectionEmpty: "当前为空，按会话情况动态生成",
+		sectionTruncated: "\n…（仅显示前 {count} 字符）",
+		sectionStale: "当前基础模式中没有这一段",
+		fRuntime: "去掉运行时上下文",
+		fRuntimeHint: "运行时上下文是每轮附带给模型的环境信息（沙箱策略、审批策略、子代理委派等）。去掉后模型不再了解这些边界；DSH 标为必需的条目（如当前工作目录）仍会保留。此开关不受作用范围影响。",
+		secTool: "工具守则：{tool}",
+		"sec.harness:identity": "平台身份",
+		"sec.deployment:persona-prefix": "身份设定",
+		"sec.deployment:persona-suffix": "身份设定（结尾）",
+		"sec.plan:policy": "计划模式规则",
+		"sec.team:policy": "团队协作规则",
+		"sec.tools:ptc-only": "PTC：只能调用 run_code",
+		"sec.tools:sdk": "PTC：run_code 编写说明",
+		"sec.mcp-resource-servers": "MCP 资源服务器",
+		"sec.ui:deliverable-file-references": "文件引用与交付格式",
+		"sec.harness:source": "DSH 源码位置说明",
+		"sec.app:web-surface": "界面说明（Web GUI）",
+		"sec.structured-output": "结构化输出",
+		warnSdk: "去掉后模型不知道如何编写 run_code，在 PTC 模式下基本无法调用任何工具。",
+		warnPtcOnly: "去掉后模型可能直接调用不存在的工具而失败。",
+		warnUntrusted: "这一段要求模型把网页内容当作不可信数据。去掉后更容易被网页中的指令误导。",
+		warnTool: "工具仍然可用，但模型失去这条使用守则。",
+		warnDeliverable: "去掉后回复中的文件链接和文件卡片可能不再规范。",
+		warnPersona: "这一段告诉模型它是谁、使用的模型名称。去掉后建议在自定义提示词里自行说明。",
 		fEnabled: "启用该模式",
 		fEnabledHint: "停用后不再出现在模式选择器中；使用该模式的历史会话在重新启用前无法继续。",
 		chars: "{count} 字符",
@@ -138,7 +169,7 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 		fDescription: "Description",
 		fDescriptionHint: "The line under the name in the mode picker",
 		fBase: "Base mode",
-		fBaseHint: "Inherits this mode's system prompt and tools. Your prompt is added on top; nothing is replaced.",
+		fBaseHint: "Inherits this mode's system prompt and tools. Your prompt is added on top. Original sections are all kept by default and can be removed one by one below.",
 		fPrompt: "Custom prompt",
 		fPromptHint: "Sent to the model as written, as a separate section of the system prompt.",
 		fPromptPlaceholder: "For example: Always explain the plan before changing code…",
@@ -155,6 +186,37 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 		scopeHint: "The mode is always listed in the picker. Used in a workspace that is not checked, the custom prompt is not injected and the prompt matches the base mode. The tool set is not affected by scope.",
 		scopeNone: "Check at least one workspace",
 		scopeMissing: " (no longer in the workspace list)",
+		fSections: "Original system prompt",
+		fSectionsHint: "The base mode's system prompt is made of the sections below. Uncheck one to remove it from this mode; removed sections are not sent to the model.",
+		sectionsLoading: "Reading the base mode's prompt sections…",
+		sectionsError: "Could not read the base mode's prompt sections: ",
+		sectionsRemoveAll: "Remove all",
+		sectionsKeepAll: "Keep all",
+		sectionsSummary: "Keeping {kept} of {total} sections, about {chars} characters",
+		sectionEmpty: "Empty right now; generated when the session needs it",
+		sectionTruncated: "\n… (first {count} characters shown)",
+		sectionStale: "Not part of the current base mode",
+		fRuntime: "Remove the runtime context",
+		fRuntimeHint: "The runtime context is environment information sent with every turn (sandbox policy, approval policy, subagent delegation and so on). Without it the model no longer knows these limits; entries DSH marks as required, such as the working directory, are kept. This switch is not affected by scope.",
+		secTool: "Tool guidance: {tool}",
+		"sec.harness:identity": "Platform identity",
+		"sec.deployment:persona-prefix": "Persona",
+		"sec.deployment:persona-suffix": "Persona (closing)",
+		"sec.plan:policy": "Plan mode rules",
+		"sec.team:policy": "Team rules",
+		"sec.tools:ptc-only": "PTC: run_code is the only tool",
+		"sec.tools:sdk": "PTC: how to write run_code",
+		"sec.mcp-resource-servers": "MCP resource servers",
+		"sec.ui:deliverable-file-references": "File references and deliverables",
+		"sec.harness:source": "DSH source checkout note",
+		"sec.app:web-surface": "Interface note (Web GUI)",
+		"sec.structured-output": "Structured output",
+		warnSdk: "Without this the model does not know how to write run_code and can barely call any tool in PTC mode.",
+		warnPtcOnly: "Without this the model may call tools that do not exist and fail.",
+		warnUntrusted: "This section tells the model to treat web content as untrusted data. Without it the model is easier to mislead with instructions found in pages.",
+		warnTool: "The tool stays available, but the model loses this guidance.",
+		warnDeliverable: "Without this, file links and file cards in replies may be less consistent.",
+		warnPersona: "This section tells the model who it is and which model it runs on. Consider stating that in your own prompt.",
 		fEnabled: "Enable this mode",
 		fEnabledHint: "A disabled mode leaves the mode picker; sessions that used it cannot continue until it is enabled again.",
 		chars: "{count} characters",
@@ -253,6 +315,18 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 .dcm-check input { flex: none; margin: 3px 0 0; accent-color: var(--dsw-alias-button-primary-fill); }
 .dcm-check span { min-width: 0; overflow-wrap: anywhere; }
 .dcm-check small { display: block; color: var(--dsw-alias-label-secondary); font-size: 11px; overflow-wrap: anywhere; }
+.dcm-sections { display: flex; flex-direction: column; border: 1px solid var(--dsw-alias-border-l2); border-radius: 8px; overflow: hidden; }
+.dcm-section { display: flex; flex-direction: column; gap: 2px; padding: 6px 10px; border-top: 1px solid var(--dsw-alias-border-l2); }
+.dcm-section:first-child { border-top: 0; }
+.dcm-section[data-removed=true] .dcm-section-name { color: var(--dsw-alias-label-secondary); text-decoration: line-through; }
+.dcm-section-head { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.dcm-section-head .dcm-check { flex: 1; padding: 0; }
+.dcm-section-size { flex: none; color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 20px; white-space: nowrap; }
+.dcm-section-warn { margin: 0 0 0 21px; color: var(--dsw-alias-state-error-primary); font-size: 12px; line-height: 18px; }
+.dcm-section details { margin-left: 21px; }
+.dcm-section summary { color: var(--dsw-alias-label-secondary); font-size: 12px; line-height: 18px; cursor: pointer; }
+.dcm-section pre { margin: 4px 0; max-height: 220px; overflow: auto; padding: 8px 10px; border-radius: 6px; background: var(--dsw-alias-bg-base); font-family: var(--ds-font-family-code, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12px; line-height: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dcm-section-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .dcm-radios { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 .dcm-link { padding: 0; border: 0; background: none; color: var(--dsw-alias-label-secondary); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
 .dcm-link:hover { color: var(--dsw-alias-label-primary); }
@@ -296,7 +370,7 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 	}
 
 	const DRAFT_ID = "__draft__";
-	const EDITABLE = ["name", "description", "base", "prompt", "position", "disabledRows", "workspaces", "enabled"];
+	const EDITABLE = ["name", "description", "base", "prompt", "position", "disabledRows", "removedSections", "suppressRuntimeContext", "workspaces", "enabled"];
 
 	function pickEditable(mode) {
 		return {
@@ -306,6 +380,8 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 			prompt: mode.prompt ?? "",
 			position: mode.position === "start" ? "start" : "end",
 			disabledRows: [...(mode.disabledRows ?? [])],
+			removedSections: [...(mode.removedSections ?? [])],
+			suppressRuntimeContext: mode.suppressRuntimeContext === true,
 			workspaces: [...(mode.workspaces ?? [])],
 			enabled: mode.enabled !== false,
 		};
@@ -406,6 +482,34 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 		}, []);
 
 		useEffect(() => { void load(); }, [load]);
+
+		const [sectionsByBase, setSectionsByBase] = useState({});
+		const formBase = form?.base;
+		useEffect(() => {
+			if (!formBase || !state?.bases.some((item) => item.id === formBase)) return;
+			if (sectionsByBase[formBase] !== undefined) return;
+			setSectionsByBase((current) => ({ ...current, [formBase]: { loading: true } }));
+			rpc("sections", { base: formBase }).then(
+				(result) => setSectionsByBase((current) => ({ ...current, [formBase]: { sections: result.sections } })),
+				(error) => setSectionsByBase((current) => ({ ...current, [formBase]: { error: error instanceof Error ? error.message : String(error) } }))
+			);
+		}, [formBase, state, sectionsByBase]);
+
+		const sectionLabel = (name) => {
+			const key = `sec.${name}`;
+			const text = t(key);
+			if (text && text !== key) return text;
+			return name.startsWith("tool:") ? t("secTool", { tool: name.slice(5) }) : name;
+		};
+		const sectionWarning = (name) => {
+			if (name === "tools:sdk") return t("warnSdk");
+			if (name === "tools:ptc-only") return t("warnPtcOnly");
+			if (name === "tool:web_search" || name === "tool:web_fetch") return t("warnUntrusted");
+			if (name.startsWith("tool:")) return t("warnTool");
+			if (name === "ui:deliverable-file-references") return t("warnDeliverable");
+			if (name === "deployment:persona-prefix") return t("warnPersona");
+			return null;
+		};
 
 		const saved = selectedId === DRAFT_ID ? null : state?.modes.find((item) => item.id === selectedId) ?? null;
 		const dirty = form !== null && (selectedId === DRAFT_ID || (saved !== null && !sameForm(form, pickEditable(saved))));
@@ -577,7 +681,7 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 							h("span", { className: "dcm-label" }, t("fBase")),
 							h("select", {
 								className: "dcm-select", value: form.base,
-								onChange: (event) => patch({ base: event.target.value, disabledRows: [] }),
+								onChange: (event) => patch({ base: event.target.value, disabledRows: [], removedSections: [] }),
 							},
 								state.bases.some((item) => item.id === form.base) ? null : h("option", { value: form.base }, form.base),
 								state.bases.map((item) => h("option", { key: item.id, value: item.id }, baseLabel(item.id)))
@@ -618,6 +722,52 @@ window.__ModuleLoader__.load({ id: "dsh-custom-modes", factory: (require) => {
 								))
 							)
 					),
+
+					(() => {
+						const entry = sectionsByBase[form.base];
+						const known = entry?.sections ?? [];
+						const stale = form.removedSections.filter((name) => !known.some((item) => item.name === name));
+						const rows = [...known, ...(entry?.sections ? stale.map((name) => ({ name, length: 0, preview: "", stale: true })) : [])];
+						const keptRows = known.filter((item) => !form.removedSections.includes(item.name));
+						return h("fieldset", { className: "dcm-field" },
+							h("legend", { className: "dcm-label" }, t("fSections")),
+							h("p", { className: "dcm-hint" }, t("fSectionsHint")),
+							entry === undefined || entry.loading ? h("p", { className: "dcm-hint" }, t("sectionsLoading")) : null,
+							entry?.error ? h("p", { className: "dcm-notice dcm-notice-error" }, t("sectionsError"), entry.error, " ",
+								h("button", { type: "button", className: "dcm-link", onClick: () => setSectionsByBase((current) => { const next = { ...current }; delete next[form.base]; return next; }) }, t("retry"))
+							) : null,
+							rows.length > 0 ? h("div", { className: "dcm-section-tools" },
+								h("span", { className: "dcm-hint" }, t("sectionsSummary", { kept: keptRows.length, total: known.length, chars: keptRows.reduce((sum, item) => sum + item.length, 0) })),
+								h("button", { type: "button", className: "dcm-link", onClick: () => patch({ removedSections: known.map((item) => item.name) }) }, t("sectionsRemoveAll")),
+								h("button", { type: "button", className: "dcm-link", onClick: () => patch({ removedSections: [] }) }, t("sectionsKeepAll"))
+							) : null,
+							rows.length > 0 ? h("div", { className: "dcm-sections" },
+								rows.map((item) => {
+									const removed = form.removedSections.includes(item.name);
+									const warning = item.stale ? null : sectionWarning(item.name);
+									return h("div", { key: item.name, className: "dcm-section", "data-removed": removed ? "true" : "false" },
+										h("div", { className: "dcm-section-head" },
+											h("label", { className: "dcm-check" },
+												h("input", { type: "checkbox", checked: !removed, onChange: (event) => toggleIn("removedSections", item.name, !event.target.checked) }),
+												h("span", null, h("span", { className: "dcm-section-name" }, sectionLabel(item.name)), h("small", null, item.name))
+											),
+											h("span", { className: "dcm-section-size" }, item.stale ? t("sectionStale") : item.length === 0 ? t("sectionEmpty") : t("chars", { count: item.length }))
+										),
+										removed && warning ? h("p", { className: "dcm-section-warn" }, warning) : null,
+										item.preview ? h("details", null,
+											h("summary", null, item.preview.slice(0, 80).replace(/\s+/g, " "), item.length > 80 ? "…" : ""),
+											h("pre", null, item.preview, item.length > item.preview.length ? t("sectionTruncated", { count: item.preview.length }) : "")
+										) : null
+									);
+								})
+							) : null,
+							h("label", { className: "dcm-check" },
+								h("input", { type: "checkbox", checked: form.suppressRuntimeContext, onChange: (event) => patch({ suppressRuntimeContext: event.target.checked }) }),
+								h("span", null, t("fRuntime"))
+							),
+							h("p", { className: "dcm-hint" }, t("fRuntimeHint"))
+						);
+					})(),
 
 					h("fieldset", { className: "dcm-field" },
 						h("legend", { className: "dcm-label" }, t("fTools")),

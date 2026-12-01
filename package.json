@@ -1,6 +1,6 @@
 {
   "name": "dsh-custom-modes",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Custom system-prompt modes for DeepSeek Harness. Each mode layers your own instructions on top of a built-in mode (standard / PTC / minimal / creator), appears in the mode picker, and is managed from a sidebar page.",
