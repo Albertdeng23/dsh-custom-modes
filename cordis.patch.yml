@@ -1,0 +1,6 @@
+# dsh-custom-modes bundle patch: mounts the Host plugin. The custom modes
+# themselves are not rows here; the Host plugin registers one agent preset per
+# mode stored in $DSH_HOME/plugins/dsh-custom-modes/modes.json.
+- insert:
+    - id: dsh-custom-modes
+      name: 'dsh-custom-modes'

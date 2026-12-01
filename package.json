@@ -1,0 +1,23 @@
+{
+  "name": "dsh-custom-modes",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Custom system-prompt modes for DeepSeek Harness. Each mode layers your own instructions on top of a built-in mode (standard / PTC / minimal / creator), appears in the mode picker, and is managed from a sidebar page.",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./prompt": "./lib/prompt.js",
+    "./client": "./client/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": ["lib", "client", "locale/*.json", "icon.svg", "cordis.patch.yml", "README.md"],
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "system-prompt", "agent-preset"],
+  "license": "GPL-3.0",
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web" }
+  }
+}
