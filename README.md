@@ -128,4 +128,4 @@ dsh plugin --profile desktop remove dsh-custom-modes
 
 ## 许可
 
-MIT
+GPL V3
